@@ -107,13 +107,16 @@ struct CalendarSection: View {
     private var grid: some View {
         let weeks = CalendarGrid.weeks(month: displayedMonth, calendar: calendar, today: today,
                                        holidayStore: isChineseLanguage ? HolidayStore.shared : nil)
-        return LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7),
-            spacing: 2
-        ) {
+        // Plain stacks, not a lazy grid: macOS 27's LazyVGrid never repaints
+        // materialized cells when their data changes in place, so the today
+        // ring (and holiday dots) would stick to the first painted day. Six
+        // fixed rows of seven cells gain nothing from lazy loading anyway.
+        return VStack(spacing: 2) {
             ForEach(weeks, id: \.self) { week in
-                ForEach(week) { day in
-                    dayButton(day)
+                HStack(spacing: 2) {
+                    ForEach(week) { day in
+                        dayButton(day)
+                    }
                 }
             }
         }
