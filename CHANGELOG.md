@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Summary
-This update improves microphone muting, display controls, window switching, clipboard history and screenshots. It adds the InkCalc paragraph calculator and moves the panel's settings and quit buttons into the utilities section.
+This update improves microphone muting, display controls, window switching, clipboard history and screenshots. It adds the InkCalc paragraph calculator and moves the panel's settings and quit buttons into the utilities section. InkCalc's window now moves when dragged by its border.
 
 ### Added
 - InkCalc, a paragraph calculator in the utilities section: write numbers among your notes and every paragraph shows its result beside it. Click a result to copy it; the text, fonts, palette, column width and window size are all remembered. Open it from the utilities tile or a global shortcut.
@@ -21,6 +21,7 @@ This update improves microphone muting, display controls, window switching, clip
 - CCClip is an optional, independent clipboard menu with its own history and snippets. It opens from its shortcuts, captures plain text by default, and has its own settings page.
 
 ### Changed
+- InkCalc's window moves when dragged by its border or the footer's text; the outer edges still resize it.
 - The Settings and Quit buttons moved from the panel-wide footer into the utilities section, right under its tiles; the panel got shorter accordingly.
 - Clipboard history searches index the start of long entries and search the remaining text in the background. Searches in different panels keep their own results. Thanks to @iva-zhu.
 - The window switcher keeps a list of windows in the background so repeated shortcuts can open it sooner. Current Space filtering and windowless Finder selections are preserved. Thanks to @LeLocTai.
@@ -28,6 +29,7 @@ This update improves microphone muting, display controls, window switching, clip
 - An edited picture now saves beside its original, in the export format, with a numbered name so neither the original nor an earlier export is ever replaced. Pictures opened from the Shelf are saved the same way.
 
 ### Fixed
+- The utilities section's switch in the menu bar settings card is a lock now: it carries the panel's settings and quit buttons, so it can never be turned off.
 - The calendar's today marker follows the date again; on macOS 27 it stayed on whatever day the panel was first drawn.
 - The menu bar icon hiding page opens System Settings straight to the Menu Bar pane instead of General.
 - After wake, fan control retries a saved curve if the hardware takes time to respond. It respects System mode and the hardware’s safety limits, and the panel shows when a curve could not be restored. Thanks to @SanRive.

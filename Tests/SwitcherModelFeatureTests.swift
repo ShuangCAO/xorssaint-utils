@@ -2518,16 +2518,15 @@ enum SwitcherModelFeatureTests {
         // the plist the shipped app will actually carry. The pin is a
         // per-release decision: this check fails on every version bump so the
         // decision above is made consciously, never by omission.
-        // 3.5.0 is a feature release (InkCalc, the menu bar hiding tile, the
-        // footer relocation); it still stays on the 3.4.4 invitation and the
-        // 3.4.0 tour, so neither the support prompt nor the highlights
-        // reappear for it.
+        // 3.5.1 is a patch (the utilities lock and InkCalc window dragging);
+        // it still stays on the 3.4.4 invitation and the 3.4.0 tour, so
+        // neither the support prompt nor the highlights reappear for it.
         let releasePlist = NSDictionary(contentsOfFile: "Resources/Info.plist")
         let plistVersion = (releasePlist?["CFBundleShortVersionString"] as? String) ?? ""
-        suite.expect(plistVersion == "3.5.0",
+        suite.expect(plistVersion == "3.5.1",
                "bumping the app version requires re-deciding the support prompt pin above")
         let plistBuild = (releasePlist?["CFBundleVersion"] as? String) ?? ""
-        suite.expect(plistBuild == "108",
+        suite.expect(plistBuild == "109",
                "every app version needs its own incremented bundle build")
         suite.expect(SupportUpdateIntroInfo.releaseVersion == "3.4.4",
                "the support prompt is prepared for the 3.4.4 stable release")
