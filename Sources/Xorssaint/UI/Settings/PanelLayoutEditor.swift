@@ -70,8 +70,11 @@ struct PanelLayoutEditor: View {
                                 // Fan Control is governed by its own toggle on
                                 // Monitor, so it has no separate show/hide here.
                                 showsSwitch: id != .fanControl,
-                                // Keep at least one section visible.
-                                canHide: visibleSections.count > 1,
+                                // Keep at least one section visible. The
+                                // utilities section additionally carries the
+                                // panel's settings and quit buttons, so it
+                                // can never be hidden.
+                                canHide: id != .utilities && visibleSections.count > 1,
                                 dragProvider: {
                                     dragging = id
                                     return NSItemProvider(object: id.rawValue as NSString)
@@ -201,12 +204,24 @@ private struct PanelSectionRow: View {
             .contentShape(Rectangle())
             .onDrag(dragProvider)
             if showsSwitch {
-                Toggle(title, isOn: $shown)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .disabled(shown && !canHide)
-                    .onChange(of: shown) { _, _ in onVisibilityChange() }
+                if id == .utilities {
+                    // The section carries the panel's settings and quit
+                    // buttons, so it is always on: a lock in place of the
+                    // switch, because a disabled switch still reads as
+                    // clickable on this macOS.
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 36, height: 20)
+                        .accessibilityHidden(true)
+                } else {
+                    Toggle(title, isOn: $shown)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .disabled(shown && !canHide)
+                        .onChange(of: shown) { _, _ in onVisibilityChange() }
+                }
             }
         }
         .padding(.vertical, 6)

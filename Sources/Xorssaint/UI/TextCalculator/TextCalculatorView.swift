@@ -30,7 +30,12 @@ struct TextCalculatorView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack {
+            // 全窗拖动基座：窗口边距、底栏文字等非交互区域按下即移动窗口；
+            // 编辑区、结果列与按钮各自接管事件，外缘 6pt 热区仍归缩放。
+            TextCalculatorDragHandle()
+
+            VStack(spacing: 0) {
             // 主功能区：左侧文本编辑 + 右侧计算结果列，同一个滚动文档天然同步
             ParagraphedEditor(text: $inputText,
                               fontSize: settings.fontSize,
@@ -75,7 +80,6 @@ struct TextCalculatorView: View {
                     Spacer(minLength: 12)
                 }
                 .frame(maxWidth: .infinity)
-                .overlay(TextCalculatorDragHandle())
 
                 Button {
                     service.togglePinned()
@@ -97,6 +101,7 @@ struct TextCalculatorView: View {
             .padding(.leading, TextCalculatorMetrics.horizontalPadding)
             .padding(.trailing, 16)
             .padding(.vertical, 10)
+            }
         }
         .padding(.top, 10)
         .padding(.bottom, 6)
