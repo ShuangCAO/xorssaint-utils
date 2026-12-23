@@ -199,8 +199,7 @@ struct MenuPanelView: View {
                 .environment(\.notchPresentation, true)
                 .environment(\.colorScheme, .dark)
             }
-            .frame(width: size.width, height: max(0, size.height - 96))
-            footer
+            .frame(width: size.width, height: max(0, size.height - 62))
         }
         .frame(width: size.width, height: size.height, alignment: .top)
     }
@@ -236,8 +235,6 @@ private var popoverPanel: some View {
                 .frame(width: 308)
             }
             .frame(width: 308, height: navigableScrollHeight)
-
-            footer
         }
         .padding(12)
         .frame(width: 332, height: navigablePanelHeight)
@@ -257,8 +254,6 @@ private var popoverPanel: some View {
                 }
                 .frame(width: 308, height: metricScrollHeight)
             }
-
-            footer
         }
         .padding(12)
         .frame(width: 332, height: metricPanelHeight)
@@ -303,11 +298,14 @@ private var popoverPanel: some View {
         let bannerHeight = updates.state.showsMenuPanelBanner
             ? (max(updateBannerHeight, 48) + 12)
             : 0
-        // 144 pt covers everything but the header and the section tabs. A
-        // hidden header or the mini tabs reclaim exactly that much height.
+        // 60 pt covers everything but the header and the section tabs: the
+        // panel padding (24) and the stack's remaining spacing gaps. The old
+        // footer's 46 pt left with the footer (it moved under the utilities
+        // tiles). A hidden header or the mini tabs reclaim exactly that much
+        // height.
         let headerHeight: CGFloat = (showHeaderIcon || AppInfo.isBeta) ? 36 : 0
         let navigationHeight: CGFloat = miniSectionBar ? 26 : 38
-        return 106 + navigationHeight + headerHeight + bannerHeight
+        return 60 + navigationHeight + headerHeight + bannerHeight
     }
 
     /// The metric detail panel swaps the section tabs for a back row, so it
@@ -317,7 +315,7 @@ private var popoverPanel: some View {
             ? (max(updateBannerHeight, 48) + 12)
             : 0
         let headerHeight: CGFloat = (showHeaderIcon || AppInfo.isBeta) ? 36 : 0
-        return 144 + headerHeight + bannerHeight
+        return 98 + headerHeight + bannerHeight
     }
 
     private var estimatedNavigableContentHeight: CGFloat {
@@ -331,7 +329,7 @@ private var popoverPanel: some View {
         case .disk: return 360
         case .power: return 170
         case .fanControl: return 220
-        case .utilities: return 500
+        case .utilities: return 540
         case .controls: return 360
         case .toggles: return 420
         case .wallpaper: return 480
@@ -489,14 +487,22 @@ private var popoverPanel: some View {
     private var header: some View {
         MenuPanelHeader()
     }
+}
 
-    private var footer: some View {
+/// The settings and quit entry points, shown under the utilities tile grid.
+/// The panel's own footer is gone, so this bar is the only home they have:
+/// the utilities section is the one surface that always shows.
+private struct PanelFooterBar: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.notchPresentation) private var notchPresentation
+    @ObservedObject private var l10n = L10n.shared
+
+    var body: some View {
         HStack(spacing: 8) {
             footerButton(l10n.s.panelSettings,
                          systemImage: "gearshape",
                          horizontalPadding: 7) {
-                // The hosted utility's own page, or the general one from the
-                // panel's lists: the router is sticky, so it is set every time.
+                // The router is sticky, so the target page is set every time.
                 SettingsRouter.shared.page = PanelInteractionState.shared.hostedSettingsPage ?? .general
                 appDelegate()?.openSettingsWindow()
             }
@@ -509,7 +515,6 @@ private var popoverPanel: some View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 30)
-        .padding(.top, 4)
     }
 
     private func footerButton(_ title: String, systemImage: String,
@@ -526,7 +531,7 @@ private var popoverPanel: some View {
                 .frame(maxWidth: .infinity, minHeight: 28)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(notchSize != nil ? .black : PanelSurface.cardFill(for: colorScheme))
+                        .fill(notchPresentation ? .black : PanelSurface.cardFill(for: colorScheme))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -586,7 +591,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager, menuBarHiding
+         commandBar, screenRecorder, portManager, menuBarHiding, textCalculator
 
     var id: String { rawValue }
 
@@ -613,6 +618,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .commandBar: return .commandBar
         case .portManager: return .portManager
         case .menuBarHiding: return .menuBarHiding
+        case .textCalculator: return .textCalculator
         }
     }
 }
@@ -650,6 +656,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
     @AppStorage(DefaultsKey.panelUtilityMenuBarHiding) private var showMenuBarHiding = true
+    @AppStorage(DefaultsKey.panelUtilityTextCalculator) private var showTextCalculator = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
@@ -718,6 +725,11 @@ struct UtilitiesSection: View {
                         itemView(item, editing: editing)
                     }
                 }
+                // The panel-wide footer is gone; the utilities section is the
+                // one surface that always shows, so the settings and quit
+                // entry points live here, right under the tile grid.
+                PanelFooterBar()
+                    .padding(.top, 8)
             }
         }
         .onChange(of: hostedUtilityKeepsPopoverOpen) { _, keepsOpen in
@@ -815,6 +827,7 @@ struct UtilitiesSection: View {
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
         case .menuBarHiding: return showMenuBarHiding
+        case .textCalculator: return showTextCalculator
         }
     }
 
@@ -1069,6 +1082,16 @@ struct UtilitiesSection: View {
                                 showsDragHandle: true,
                                 visibility: $showMenuBarHiding,
                                 action: { MenuBarHidingSupport.openSystemSettings() })
+        case .textCalculator:
+            // The calculator is a floating window of its own, not a hosted
+            // sub-panel: the tile summons it over whatever the person is doing.
+            UtilityActionButton(title: FeatureStrings.textCalculator(l10n.language).title,
+                                caption: FeatureStrings.textCalculator(l10n.language).panelCaption,
+                                systemImage: "dots.and.line.vertical.and.cursorarrow.rectangle",
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showTextCalculator,
+                                action: { TextCalculatorService.shared.show() })
         }
     }
 
