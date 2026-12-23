@@ -586,7 +586,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder, portManager
+         commandBar, screenRecorder, portManager, menuBarHiding
 
     var id: String { rawValue }
 
@@ -612,6 +612,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
         case .portManager: return .portManager
+        case .menuBarHiding: return .menuBarHiding
         }
     }
 }
@@ -648,6 +649,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @AppStorage(DefaultsKey.panelUtilityPortManager) private var showPortManager = true
+    @AppStorage(DefaultsKey.panelUtilityMenuBarHiding) private var showMenuBarHiding = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
@@ -812,6 +814,7 @@ struct UtilitiesSection: View {
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
         case .portManager: return showPortManager
+        case .menuBarHiding: return showMenuBarHiding
         }
     }
 
@@ -1056,6 +1059,16 @@ struct UtilitiesSection: View {
                                 showsDragHandle: true,
                                 visibility: $showPortManager,
                                 action: { showPortManagerPanel = true })
+        case .menuBarHiding:
+            // No hosted sub-panel: every control this feature had now lives
+            // in the system pane, so the tile only jumps there.
+            UtilityActionButton(title: FeatureStrings.menuBarHiding(l10n.language).title,
+                                caption: FeatureStrings.menuBarHiding(l10n.language).pageDescription,
+                                systemImage: "eye.slash",
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showMenuBarHiding,
+                                action: { MenuBarHidingSupport.openSystemSettings() })
         }
     }
 
