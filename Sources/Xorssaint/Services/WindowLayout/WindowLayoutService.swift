@@ -311,25 +311,6 @@ final class WindowLayoutService: ObservableObject {
             return finish(.failure(.failed))
         }
         let sideRepeatCyclesThirds = WindowLayoutSideRepeat.cyclesThirds
-        if let crossing = WindowLayoutGeometry.displayCrossing(for: action,
-                                                               previousAction: lastActions[target.key],
-                                                               sideRepeatCyclesThirds: sideRepeatCyclesThirds),
-           accepted(actual: target.frame,
-                    targetRect: placement(for: action,
-                                          current: target.frame,
-                                          visibleFrame: screen.windowLayoutVisibleFrame).rect,
-                    action: action),
-           let destination = neighbourScreen(to: screen,
-                                             screens: screens,
-                                             direction: crossing.direction) {
-            // The window is already parked on that half, so the same shortcut
-            // keeps pushing in the same direction. Without a display there,
-            // the placement below keeps its normal repeated-action behavior.
-            return applyPlacement(crossing.action,
-                                  to: target,
-                                  visibleFrame: destination.windowLayoutVisibleFrame,
-                                  cyclesRepeatedAction: false)
-        }
         return applyPlacement(action,
                               to: target,
                               visibleFrame: screen.windowLayoutVisibleFrame,
@@ -2767,19 +2748,6 @@ final class WindowLayoutService: ObservableObject {
                 currentIndex: currentIndex,
                 frames: screens.map(\.frame),
                 movingForward: movingForward
-              )
-        else { return nil }
-        return screens[destinationIndex]
-    }
-
-    private func neighbourScreen(to current: NSScreen,
-                                 screens: [NSScreen],
-                                 direction: WindowLayoutGeometry.DisplayDirection) -> NSScreen? {
-        guard let currentIndex = screens.firstIndex(where: { $0 === current }),
-              let destinationIndex = WindowLayoutGeometry.neighbourIndex(
-                currentIndex: currentIndex,
-                frames: screens.map(\.frame),
-                direction: direction
               )
         else { return nil }
         return screens[destinationIndex]

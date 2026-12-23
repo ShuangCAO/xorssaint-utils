@@ -354,8 +354,7 @@ enum WindowLayoutMargin {
 }
 
 /// Whether a repeated Left or Right cycles the window through half, two thirds
-/// and one third of the same display instead of
-/// pushing it onto the display beside it.
+/// and one third of the same display.
 enum WindowLayoutSideRepeat {
     static var cyclesThirds: Bool {
         UserDefaults.standard.bool(forKey: DefaultsKey.windowLayoutSideRepeatCyclesThirds)
@@ -363,10 +362,6 @@ enum WindowLayoutSideRepeat {
 }
 
 enum WindowLayoutGeometry {
-    enum DisplayDirection {
-        case left, right, up, down
-    }
-
     /// Points the settle path allows a window to miss its target by. Display
     /// transfer uses the same value to treat a window as filling the source
     /// or flush with an edge, so tuning settle cannot split those checks.
@@ -377,9 +372,6 @@ enum WindowLayoutGeometry {
                                 visibleFrame _: CGRect,
                                 previousAction: WindowLayoutAction? = nil,
                                 sideRepeatCyclesThirds: Bool = false) -> WindowLayoutAction {
-        if action == .topHalf, previousAction == .topHalf {
-            return .maximize
-        }
         if sideRepeatCyclesThirds, let next = sideCycleAction(for: action, previousAction: previousAction) {
             return next
         }
@@ -450,86 +442,6 @@ enum WindowLayoutGeometry {
             && approaches(actual.origin.y, earlier.origin.y, requested.origin.y)
             && approaches(actual.size.width, earlier.size.width, requested.size.width)
             && approaches(actual.size.height, earlier.size.height, requested.size.height)
-    }
-
-    /// Where a repeated half action goes: asking for the same half again keeps
-    /// pushing that way, so the window leaves through that edge and lands
-    /// against the opposite one on the neighbouring display. With the size
-    /// cycle on, a repeated left or right half is spent on the same display
-    /// and never crosses; top and bottom still cross.
-    static func displayCrossing(
-        for action: WindowLayoutAction,
-        previousAction: WindowLayoutAction?,
-        sideRepeatCyclesThirds: Bool = false
-    ) -> (action: WindowLayoutAction, direction: DisplayDirection)? {
-        guard action == previousAction else { return nil }
-        if sideRepeatCyclesThirds, action == .leftHalf || action == .rightHalf { return nil }
-        switch action {
-        case .leftHalf: return (.rightHalf, .left)
-        case .rightHalf: return (.leftHalf, .right)
-        case .topHalf: return (.bottomHalf, .up)
-        case .bottomHalf: return (.topHalf, .down)
-        default: return nil
-        }
-    }
-
-    /// The display in one physical direction. Sideways, only a display starting
-    /// further along that axis counts. Vertically, it must lie fully beyond the
-    /// current display edge. The nearest one wins, then the closest center on
-    /// the other axis breaks ties. Next and previous display keep their own
-    /// order, which cycles through every screen.
-    static func neighbourIndex(currentIndex: Int,
-                               frames: [CGRect],
-                               direction: DisplayDirection) -> Int? {
-        guard frames.indices.contains(currentIndex) else { return nil }
-        let current = frames[currentIndex]
-        return frames.indices
-            .filter {
-                switch direction {
-                case .left: frames[$0].minX < current.minX
-                case .right: frames[$0].minX > current.minX
-                case .up: frames[$0].minY >= current.maxY
-                case .down: frames[$0].maxY <= current.minY
-                }
-            }
-            .min { lhs, rhs in
-                let lhsFrame = frames[lhs]
-                let rhsFrame = frames[rhs]
-                let lhsPosition: CGFloat
-                let rhsPosition: CGFloat
-                let lhsCenterDistance: CGFloat
-                let rhsCenterDistance: CGFloat
-                switch direction {
-                case .left, .right:
-                    lhsPosition = lhsFrame.minX
-                    rhsPosition = rhsFrame.minX
-                    lhsCenterDistance = abs(lhsFrame.midY - current.midY)
-                    rhsCenterDistance = abs(rhsFrame.midY - current.midY)
-                case .up:
-                    lhsPosition = lhsFrame.minY
-                    rhsPosition = rhsFrame.minY
-                    lhsCenterDistance = abs(lhsFrame.midX - current.midX)
-                    rhsCenterDistance = abs(rhsFrame.midX - current.midX)
-                case .down:
-                    // minY is the far edge when moving down. Rank by the
-                    // candidate's facing (top) edge, so a taller display
-                    // directly below beats a shorter, offset one.
-                    lhsPosition = lhsFrame.maxY
-                    rhsPosition = rhsFrame.maxY
-                    lhsCenterDistance = abs(lhsFrame.midX - current.midX)
-                    rhsCenterDistance = abs(rhsFrame.midX - current.midX)
-                }
-                if lhsPosition != rhsPosition {
-                    return switch direction {
-                    case .right, .up: lhsPosition < rhsPosition
-                    case .left, .down: lhsPosition > rhsPosition
-                    }
-                }
-                if lhsCenterDistance != rhsCenterDistance {
-                    return lhsCenterDistance < rhsCenterDistance
-                }
-                return lhs < rhs
-            }
     }
 
     static func rect(for action: WindowLayoutAction,

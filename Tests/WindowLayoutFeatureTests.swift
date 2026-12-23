@@ -1063,144 +1063,6 @@ enum WindowLayoutFeatureTests {
                                                              frames: horizontalDisplays,
                                                              movingForward: true) == nil,
                "window layout leaves one display and invalid selections unchanged")
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: horizontalDisplays,
-                                                          direction: .right) == 2
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                        frames: horizontalDisplays,
-                                                        direction: .left) == 1
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 2,
-                                                        frames: horizontalDisplays,
-                                                        direction: .left) == 0,
-               "window layout finds the display starting on the asked side")
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 2,
-                                                          frames: horizontalDisplays,
-                                                          direction: .right) == nil
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 1,
-                                                        frames: horizontalDisplays,
-                                                        direction: .left) == nil,
-               "window layout stops at the outermost display instead of wrapping sideways")
-        let stackedDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: 900, width: 1440, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: stackedDisplays,
-                                                          direction: .right) == nil
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 1,
-                                                        frames: stackedDisplays,
-                                                        direction: .left) == nil,
-               "window layout never answers a sideways push with a stacked display")
-        let towerDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 1440, y: 800, width: 1000, height: 1000),
-            CGRect(x: 1440, y: -100, width: 1000, height: 1000),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: towerDisplays,
-                                                          direction: .right) == 2,
-               "window layout picks the closest display when several share the same edge")
-        let verticalNeighbours = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 240, y: 900, width: 1200, height: 900),
-            CGRect(x: -180, y: -1000, width: 1440, height: 1000),
-            CGRect(x: 0, y: 1800, width: 1440, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: verticalNeighbours,
-                                                          direction: .up) == 1
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                        frames: verticalNeighbours,
-                                                        direction: .down) == 2,
-               "window layout finds offset displays above and below, choosing the nearest")
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 3,
-                                                          frames: verticalNeighbours,
-                                                          direction: .up) == nil
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 2,
-                                                        frames: verticalNeighbours,
-                                                        direction: .down) == nil,
-               "window layout stops at the topmost and bottommost displays")
-        let unequalDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: -1200, width: 1440, height: 1200),
-            CGRect(x: 1700, y: -950, width: 800, height: 800),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: unequalDownwardDisplays,
-                                                          direction: .down) == 1,
-               "window layout ranks downward displays by their top edge, not their far edge")
-        let unequalUpwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: 900, width: 1440, height: 1200),
-            CGRect(x: 1700, y: 950, width: 800, height: 800),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: unequalUpwardDisplays,
-                                                          direction: .up) == 1,
-               "window layout ranks upward displays by their bottom edge, not their far edge")
-        let tiedDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 600, y: -900, width: 800, height: 900),
-            CGRect(x: -1000, y: -900, width: 800, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: tiedDownwardDisplays,
-                                                          direction: .down) == 1,
-               "window layout uses horizontal center distance to break equal downward-edge ties")
-        let equallyCenteredDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 1440, y: -900, width: 720, height: 900),
-            CGRect(x: -720, y: -900, width: 720, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: equallyCenteredDownwardDisplays,
-                                                          direction: .down) == 1,
-               "window layout keeps input order for exact downward center ties")
-        let partiallyAlignedDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 1200, y: -900, width: 800, height: 900),
-            CGRect(x: -2000, y: -900, width: 800, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: partiallyAlignedDownwardDisplays,
-                                                          direction: .down) == 1,
-               "window layout allows partially aligned downward displays and prefers their nearer center")
-        let touchingDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: -900, width: 1440, height: 900),
-        ]
-        let fractionallySeparatedDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: -900.25, width: 1440, height: 900),
-        ]
-        let fractionallyOverlappingDownwardDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: -899.999, width: 1440, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: touchingDownwardDisplays,
-                                                          direction: .down) == 1
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                        frames: fractionallySeparatedDownwardDisplays,
-                                                        direction: .down) == 1
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                        frames: fractionallyOverlappingDownwardDisplays,
-                                                        direction: .down) == nil,
-               "window layout accepts touching or fractionally separated displays but rejects any overlap")
-        let overlappingVerticalDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: 800, width: 1440, height: 900),
-            CGRect(x: 0, y: 900, width: 1440, height: 900),
-            CGRect(x: 0, y: -900, width: 1440, height: 900),
-            CGRect(x: 0, y: -800, width: 1440, height: 900),
-        ]
-        suite.expect(WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                          frames: overlappingVerticalDisplays,
-                                                          direction: .up) == 2
-                && WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                        frames: overlappingVerticalDisplays,
-                                                        direction: .down) == 3,
-               "window layout ignores vertically overlapping displays when crossing")
         let portraitFrame = CGRect(x: -1200, y: -200, width: 1200, height: 1800)
         let scaledFrame = CGRect(x: 1440, y: 100, width: 2000, height: 1000)
         let portraitWindow = CGRect(x: -900, y: 1000, width: 600, height: 400)
@@ -1295,11 +1157,6 @@ enum WindowLayoutFeatureTests {
                                                     visibleFrame: visibleFrame) == .topHalf,
                "window layout top half stays direct when the previous layout action was not top")
         suite.expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
-                                                    current: topWindow,
-                                                    visibleFrame: visibleFrame,
-                                                    previousAction: .topHalf) == .maximize,
-               "window layout top half promotes only when top is used twice in a row")
-        suite.expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
                                                     current: currentWindow,
                                                     visibleFrame: visibleFrame) == .topHalf,
                "window layout top half stays top when the window is elsewhere")
@@ -1349,63 +1206,6 @@ enum WindowLayoutFeatureTests {
                                                     visibleFrame: visibleFrame,
                                                     previousAction: .bottomHalf) == .rightHalf,
                "window layout right does not become a corner after bottom")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .rightHalf,
-                                                    previousAction: .rightHalf)?.action == .leftHalf
-                && WindowLayoutGeometry.displayCrossing(for: .rightHalf,
-                                                        previousAction: .rightHalf)?.direction == .right,
-               "window layout right twice enters the display on the right from its left half")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .leftHalf,
-                                                    previousAction: .leftHalf)?.action == .rightHalf
-                && WindowLayoutGeometry.displayCrossing(for: .leftHalf,
-                                                        previousAction: .leftHalf)?.direction == .left,
-               "window layout left twice enters the display on the left from its right half")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .leftHalf, previousAction: nil) == nil
-                && WindowLayoutGeometry.displayCrossing(for: .leftHalf, previousAction: .rightHalf) == nil,
-               "window layout only crosses displays when the same side is used twice in a row")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .topHalf,
-                                                          previousAction: .topHalf)?.action == .bottomHalf
-                && WindowLayoutGeometry.displayCrossing(for: .topHalf,
-                                                        previousAction: .topHalf)?.direction == .up
-                && WindowLayoutGeometry.displayCrossing(for: .bottomHalf,
-                                                        previousAction: .bottomHalf)?.action == .topHalf
-                && WindowLayoutGeometry.displayCrossing(for: .bottomHalf,
-                                                        previousAction: .bottomHalf)?.direction == .down,
-               "window layout top and bottom twice cross to the opposite half vertically")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .leftThird,
-                                                          previousAction: .leftThird) == nil,
-               "window layout keeps thirds on their own display")
-        let repeatedBottomHalfDisplays = [
-            CGRect(x: 0, y: 0, width: 1440, height: 900),
-            CGRect(x: 0, y: -1200, width: 1440, height: 1200),
-            CGRect(x: 1700, y: -950, width: 800, height: 800),
-        ]
-        let firstBottomHalf = WindowLayoutGeometry.rect(for: .bottomHalf,
-                                                         current: currentWindow,
-                                                         visibleFrame: repeatedBottomHalfDisplays[0])
-        let repeatedBottomHalf = WindowLayoutGeometry.displayCrossing(for: .bottomHalf,
-                                                                        previousAction: .bottomHalf)
-        let repeatedBottomHalfDestination = repeatedBottomHalf.flatMap {
-            WindowLayoutGeometry.neighbourIndex(currentIndex: 0,
-                                                frames: repeatedBottomHalfDisplays,
-                                                direction: $0.direction)
-        }
-        let secondBottomHalf = repeatedBottomHalfDestination.flatMap { destination in
-            repeatedBottomHalf.map {
-                WindowLayoutGeometry.rect(for: $0.action,
-                                          current: firstBottomHalf,
-                                          visibleFrame: repeatedBottomHalfDisplays[destination])
-            }
-        }
-        suite.expect(repeatedBottomHalfDestination == 1
-                && secondBottomHalf == CGRect(x: 0, y: -600, width: 1440, height: 600),
-               "window layout moves a repeated bottom half to the top half of the nearest display below")
-        suite.expect(WindowLayoutGeometry.displayCrossing(for: .topHalf,
-                                                          previousAction: .topHalf,
-                                                          sideRepeatCyclesThirds: true)?.direction == .up
-                && WindowLayoutGeometry.displayCrossing(for: .bottomHalf,
-                                                        previousAction: .bottomHalf,
-                                                        sideRepeatCyclesThirds: true)?.direction == .down,
-               "window layout top and bottom twice still cross vertically while the side cycle is on")
         for (side, twoThirds, third) in [(WindowLayoutAction.leftHalf, WindowLayoutAction.leftTwoThirds, WindowLayoutAction.leftThird),
                                          (.rightHalf, .rightTwoThirds, .rightThird)] {
             suite.expect(WindowLayoutGeometry.effectiveAction(for: side,
@@ -1445,13 +1245,6 @@ enum WindowLayoutFeatureTests {
                                                             previousAction: twoThirds,
                                                             sideRepeatCyclesThirds: false) == side,
                    "window layout \(side.rawValue) repeated keeps the half unless the cycle is on")
-            suite.expect(WindowLayoutGeometry.displayCrossing(for: side,
-                                                        previousAction: side,
-                                                        sideRepeatCyclesThirds: true) == nil
-                    && WindowLayoutGeometry.displayCrossing(for: side,
-                                                            previousAction: side,
-                                                            sideRepeatCyclesThirds: false) != nil,
-                   "window layout \(side.rawValue) repeated stays on its display while the cycle is on")
         }
         suite.expect(WindowLayoutGeometry.effectiveAction(for: .leftHalf,
                                                     current: currentWindow,
@@ -1459,12 +1252,6 @@ enum WindowLayoutFeatureTests {
                                                     previousAction: .rightThird,
                                                     sideRepeatCyclesThirds: true) == .leftHalf,
                "window layout left cycle ignores sizes reached from the other side")
-        suite.expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
-                                                    current: currentWindow,
-                                                    visibleFrame: visibleFrame,
-                                                    previousAction: .topHalf,
-                                                    sideRepeatCyclesThirds: true) == .maximize,
-               "window layout top twice still maximizes while the side cycle is on")
         suite.expect(Defaults.registeredDefaults[DefaultsKey.windowLayoutSideRepeatCyclesThirds] as? Bool == false,
                "window layout side repeat cycling stays off by default")
         let sideRepeatSettingsSource = (try? String(
