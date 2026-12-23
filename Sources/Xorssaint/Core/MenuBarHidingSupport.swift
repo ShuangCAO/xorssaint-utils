@@ -12,11 +12,12 @@ enum MenuBarHidingSupport {
     /// at. Older systems still show the page, but the button stays disabled.
     static let requiredMacOSMajorVersion = 27
 
-    /// The Menu Bar pane is the direct destination. Control Center is the
-    /// fallback for builds that file the same controls under its older pane,
-    /// and the Settings root is the final safety net.
+    /// The Menu Bar pane (the Control Center pane macOS 27 renamed) is the
+    /// direct destination; the Settings root is the safety net. A pane id
+    /// that macOS does not know still "opens" System Settings at its default
+    /// pane, so every id here must exist on this OS — that is why the
+    /// never-shipped MenuBar-Settings id was removed rather than tried first.
     static let systemSettingsURLs: [URL] = [
-        URL(string: "x-apple.systempreferences:com.apple.MenuBar-Settings.extension")!,
         URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension")!,
         URL(string: "x-apple.systempreferences:")!,
     ]
