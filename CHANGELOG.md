@@ -7,9 +7,11 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Summary
-This update improves microphone muting, display controls, window switching, clipboard history and screenshots.
+This update improves microphone muting, display controls, window switching, clipboard history and screenshots. It adds the InkCalc paragraph calculator and moves the panel's settings and quit buttons into the utilities section.
 
 ### Added
+- InkCalc, a paragraph calculator in the utilities section: write numbers among your notes and every paragraph shows its result beside it. Click a result to copy it; the text, fonts, palette, column width and window size are all remembered. Open it from the utilities tile or a global shortcut.
+- A utilities tile that opens macOS 27's Menu Bar settings pane, where the system now hides menu bar icons.
 - Save current preferences to the XDG settings file from Settings > Advanced > Backup. The confirmation shows where the file will be saved. Thanks to @whizzzkid.
 - The menu bar can show a date and time clock instead of the icon. Choose its format and 12–16 pt size in General settings; the icon still returns for updates, a muted microphone and Keep Awake.
 - A month calendar leads the menu panel. Page through months, jump to today, and choose whether weeks start on Monday or Sunday in General settings.
@@ -19,12 +21,15 @@ This update improves microphone muting, display controls, window switching, clip
 - CCClip is an optional, independent clipboard menu with its own history and snippets. It opens from its shortcuts, captures plain text by default, and has its own settings page.
 
 ### Changed
+- The Settings and Quit buttons moved from the panel-wide footer into the utilities section, right under its tiles; the panel got shorter accordingly.
 - Clipboard history searches index the start of long entries and search the remaining text in the background. Searches in different panels keep their own results. Thanks to @iva-zhu.
 - The window switcher keeps a list of windows in the background so repeated shortcuts can open it sooner. Current Space filtering and windowless Finder selections are preserved. Thanks to @LeLocTai.
 - Right-click any picture in Finder and choose "Edit with Xorssaint" from the Services menu to open it in the screenshot editor. Only the first of several selected pictures is edited.
 - An edited picture now saves beside its original, in the export format, with a numbered name so neither the original nor an earlier export is ever replaced. Pictures opened from the Shelf are saved the same way.
 
 ### Fixed
+- The calendar's today marker follows the date again; on macOS 27 it stayed on whatever day the panel was first drawn.
+- The menu bar icon hiding page opens System Settings straight to the Menu Bar pane instead of General.
 - After wake, fan control retries a saved curve if the hardware takes time to respond. It respects System mode and the hardware’s safety limits, and the panel shows when a curve could not be restored. Thanks to @SanRive.
 - The uninstaller and cleaner count files next to symbolic links. Nested app components are detected, and wallpaper scans still skip packages. Thanks to @retomi and @salvatoremiceli.
 - Monitor speakers that stay silent at zero volume can play again when you turn the volume up. Restoring sound respects the configured volume limit. Thanks to @trenaryja.
