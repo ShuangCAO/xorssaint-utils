@@ -25,6 +25,7 @@ struct MetricsTests {
             }),
             ("menu-bar-clock", { MenuBarClockTests.run(suite) }),
             ("menu-bar-hiding", { MenuBarHidingTests.run(suite) }),
+            ("text-calculator", { TextCalculatorTests.run(suite) }),
             ("calendar", { CalendarSupportTests.run(suite) }),
             ("clipy", { ClipyTests.run(suite) }),
             ("clipboard", {

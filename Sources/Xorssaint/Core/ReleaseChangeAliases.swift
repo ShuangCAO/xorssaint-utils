@@ -143,6 +143,8 @@ enum ReleaseChangeAliases {
         case .portManager: return ["port manager"]
         case .menuBarHiding: return ["menu bar hiding", "hide menu bar icons", "hidden menu bar icons",
             "menu bar icons", "system settings menu bar"]
+        case .textCalculator: return ["text calculator", "paragraph calculator", "inkcalc", "quick math",
+            "journal calculator"]
             case .notch: return ["dynamic island", "island", "islands", "notch", "volume keys", "volume key",
             "mute key", "volume feedback", "volume indicator", "volume notice", "new track indicator",
             "displays without a notch", "displays without a camera cutout"]

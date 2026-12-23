@@ -712,6 +712,15 @@ enum DefaultsKey {
     static let scratchpadBackgroundOpacity = "scratchpadBackgroundOpacity" // opaque fill over the pad material (ScratchpadSupport.backgroundOpacityRange)
     static let scratchpadDocument = "scratchpadDocument"     // Data: ScratchpadDocument JSON, including named tabs
     static let scratchpadTextSize = "scratchpadTextSize"     // pad-wide point size (ScratchpadSupport.textSizeRange)
+    static let textCalculatorShortcutEnabled = "textCalculatorShortcutEnabled"
+    static let textCalculatorShortcut = "textCalculatorShortcut"
+    static let textCalculatorInputText = "textCalculatorInputText"       // the calculator's whole document text
+    static let textCalculatorFontName = "textCalculatorFontName"         // editor font family (PostScript name)
+    static let textCalculatorFontSize = "textCalculatorFontSize"         // editor point size (TextCalculatorMetrics)
+    static let textCalculatorPanelSize = "textCalculatorPanelSize"       // [width, height] of the calculator window
+    static let textCalculatorSideColumnWidth = "textCalculatorSideColumnWidth" // results column width (drag-resizable)
+    static let textCalculatorJournalStyle = "textCalculatorJournalStyle" // true = TextCal's cream journal palette
+    static let panelUtilityTextCalculator = "panelUtilityTextCalculator"
     static let micMuteActive = "micMuteActive"               // mic muted by the app (survives relaunch)
     static let micMuteSavedVolume = "micMuteSavedVolume"     // input volume to restore on unmute (pre 3.2.0 state)
     static let micMuteSavedVolumes = "micMuteSavedVolumes"   // [device uid: input volume] to restore on unmute
@@ -1983,6 +1992,11 @@ enum Defaults {
         DefaultsKey.scratchpadCloseOnClickOutside: true,
         DefaultsKey.scratchpadBackgroundOpacity: 0.0,
         DefaultsKey.scratchpadTextSize: ScratchpadSupport.defaultTextSize,
+        DefaultsKey.textCalculatorShortcutEnabled: false,
+        DefaultsKey.textCalculatorShortcut: GlobalShortcut.textCalculatorDefault.storageValue,
+        DefaultsKey.textCalculatorFontSize: TextCalculatorMetrics.defaultFontSize,
+        DefaultsKey.textCalculatorJournalStyle: false,
+        DefaultsKey.panelUtilityTextCalculator: true,
         DefaultsKey.micMuteActive: false,
         DefaultsKey.micMuteSavedVolume: 0.75,
         DefaultsKey.micMuteMenuBarIndicator: true,  // owner's call: on by default in 3.1.8 (badge only shows while muted)

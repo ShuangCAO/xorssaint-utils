@@ -28,7 +28,7 @@ enum AppFeature: String, CaseIterable {
     // Tools
     case quickLauncher, quickToggles, quitApps, colorPicker, screenOCR, cleaningMode, mediaTools,
          cleaner, uninstaller, homebrew, appUpdates, screenshot, cameraPreview, radialMenu, scratchpad,
-         commandBar, screenRecorder, wallpaper, killProcess, portManager, menuBarHiding
+         commandBar, screenRecorder, wallpaper, killProcess, portManager, menuBarHiding, textCalculator
     // Dynamic Island, then its extensions
     case notch, notchCalendar, notchNotifications, notchGestures, notchTimer, notchAccessories, notchLyrics,
          notchQueue, notchLiveEqualizer, notchDownloads, notchAgents, notchWatch, notchMascot
@@ -84,7 +84,7 @@ extension AppFeature {
         // companion uses no permission at all. The menu bar page only opens
         // System Settings, so it has no permission to watch either.
         case .screenOCR, .cleaningMode, .screenshot, .commandBar, .screenRecorder, .wallpaper, .notchWatch,
-             .notchMascot, .menuBarHiding:
+             .notchMascot, .menuBarHiding, .textCalculator:
             return false
         default:
             return true
@@ -116,7 +116,8 @@ extension AppFeature {
             return .energyDisplay
         case .quickLauncher, .quickToggles, .quitApps, .colorPicker, .screenOCR, .cleaningMode, .mediaTools,
              .cleaner, .uninstaller, .homebrew, .appUpdates, .screenshot, .cameraPreview, .radialMenu,
-             .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess, .portManager, .menuBarHiding:
+             .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess, .portManager, .menuBarHiding,
+             .textCalculator:
             return .tools
         case .notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer, .notchAccessories,
              .notchLyrics, .notchQueue, .notchLiveEqualizer, .notchDownloads, .notchAgents, .notchWatch,
@@ -215,6 +216,7 @@ extension AppFeature {
         case .connectedDevices: return "cable.connector"
         case .fanControl: return "fanblades.fill"
         case .menuBarHiding: return "eye.slash"
+        case .textCalculator: return "dots.and.line.vertical.and.cursorarrow.rectangle"
         }
     }
 
@@ -282,6 +284,9 @@ extension AppFeature {
         case .clipboardHistory: return [DefaultsKey.clipboardHistoryEnabled]
         case .clipy: return [DefaultsKey.clipyEnabled]
         case .menuBarHiding: return []
+        // On-demand floating tool; the shortcut-enable key is a cadence choice,
+        // not engagement.
+        case .textCalculator: return []
         case .pastePlain: return [DefaultsKey.pastePlainEnabled]
         case .finderCutPaste: return [DefaultsKey.finderCutPasteEnabled,
                                       DefaultsKey.finderPasteImageAsFile]
@@ -362,6 +367,9 @@ extension AppFeature {
         // The page only opens System Settings; there is no restriction or app
         // list left for this fork to manage.
         case .menuBarHiding:
+            return []
+        // A local text pad with no data leaving the window.
+        case .textCalculator:
             return []
         case .scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
              .keyboardDebounce, .textSnippets, .superKey, .mouseClickDebounce,
@@ -501,7 +509,7 @@ extension AppFeature {
             return true
         case .focusFollowsMouse, .scrollHorizontal, .scrollZoom, .linearScroll, .scrollSpeed, .diskImageInstaller, .audioPriority,
              .wallpaper, .killProcess, .portManager, .fanControl, .notchMascot, .spacesOrder, .quitApps,
-             .clipy, .menuBarHiding:
+             .clipy, .menuBarHiding, .textCalculator:
             return false
         }
     }

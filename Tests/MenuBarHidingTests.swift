@@ -15,14 +15,14 @@ enum MenuBarHidingTests {
             suite.expect(MenuBarHidingSupport.isSupportedOS(majorVersion: 28),
                    "a newer macOS stays supported")
 
-            suite.expect(MenuBarHidingSupport.systemSettingsURLs.count == 3,
-                   "the page keeps a direct pane and two fallbacks")
+            suite.expect(MenuBarHidingSupport.systemSettingsURLs.count == 2,
+                   "the page keeps a direct pane and the Settings root as the only fallback")
             suite.expect(MenuBarHidingSupport.systemSettingsURLs.allSatisfy {
                 $0.scheme == "x-apple.systempreferences"
             }, "every destination is a System Settings deep link")
             suite.expect(MenuBarHidingSupport.systemSettingsURLs.first?
-                .absoluteString.contains("MenuBar-Settings.extension") == true,
-                   "the direct link opens the Menu Bar pane")
+                .absoluteString.contains("ControlCenter-Settings.extension") == true,
+                   "the direct link opens the Menu Bar pane (the Control Center extension macOS 27 renamed)")
 
             suite.expect(AppFeature.menuBarHiding.group == .tools
                     && AppFeature.menuBarHiding.enabledKeys.isEmpty

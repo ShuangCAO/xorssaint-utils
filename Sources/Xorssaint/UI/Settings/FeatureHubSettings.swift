@@ -1211,6 +1211,7 @@ extension AppFeature {
         case .killProcess: return FeatureStrings.killProcess(language).pageTitle
         case .portManager: return FeatureStrings.portManager(language).title
         case .menuBarHiding: return FeatureStrings.menuBarHiding(language).title
+        case .textCalculator: return FeatureStrings.textCalculator(language).title
         case .homebrew: return s.homebrewName
         case .appUpdates: return FeatureStrings.appUpdates(language).pageTitle
         case .monitorCPU: return s.monitorShowCPU
@@ -1306,6 +1307,7 @@ extension AppFeature {
         case .killProcess: return FeatureStrings.killProcess(L10n.shared.language).hubDescription
         case .portManager: return FeatureStrings.portManager(L10n.shared.language).hubDescription
         case .menuBarHiding: return FeatureStrings.menuBarHiding(L10n.shared.language).pageDescription
+        case .textCalculator: return FeatureStrings.textCalculator(L10n.shared.language).panelCaption
         case .homebrew: return hub.descHomebrew
         case .appUpdates: return FeatureStrings.appUpdates(L10n.shared.language).hubDescription
         case .monitorCPU: return hub.descMonitorCPU

@@ -264,6 +264,9 @@ if (( TEST )); then
         Sources/Xorssaint/Core/QuitProtectionStrings.swift
         Sources/Xorssaint/Core/Defaults.swift
         Sources/Xorssaint/Core/MenuBarHidingSupport.swift
+        Sources/Xorssaint/Core/TextCalculator/TextCalculatorEvaluator.swift
+        Sources/Xorssaint/Core/TextCalculator/TextCalculatorSupport.swift
+        Sources/Xorssaint/Core/TextCalculatorStrings.swift
         Sources/Xorssaint/Core/ScreenshotEditorAppearance.swift
         Sources/Xorssaint/Core/MenuBarHidingStrings.swift
         Sources/Xorssaint/Core/NotchStrings.swift
